@@ -1,0 +1,589 @@
+{
+  "id": "Flow15ProjectCopilot",
+  "name": "AI Jira Agent - Flow 15 AI Project Copilot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "project-copilot",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "f15-main-01-webhook",
+      "name": "MAIN 01 — Copilot Webhook Trigger",
+      "webhookId": "flow-15-project-copilot-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-user-id",
+              "leftValue": "={{ Boolean(($json.body?.userId || $json.userId) && String($json.body?.userId || $json.userId).trim().length > 0) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-has-project-id",
+              "leftValue": "={{ Boolean(($json.body?.projectId || $json.projectId) && String($json.body?.projectId || $json.projectId).trim().length > 0) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-has-message",
+              "leftValue": "={{ Boolean(($json.body?.message || $json.message) && String($json.body?.message || $json.message).trim().length > 0) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -750,
+        0
+      ],
+      "id": "f15-main-02-validate-request",
+      "name": "MAIN 02 — Validate Copilot Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ String($json.body?.backendUrl || $json.backendUrl || $env.BACKEND_INTERNAL_URL || \"http://localhost:5000\").replace(/\\/+$/, \"\") + \"/api/internal/copilot/verify-access\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $json.body?.internalSecret || $json.internalSecret || $env.INTERNAL_SERVICE_KEY || \"ai_jira_agent_internal_secret_2026\" }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ userId: String($json.body?.userId || $json.userId || \"\").trim(), projectId: String($json.body?.projectId || $json.projectId || \"\").trim(), requestId: String($json.body?.requestId || $json.requestId || (\"req-cop-\" + Date.now())) }) }}",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -500,
+        0
+      ],
+      "id": "f15-main-03-verify-access",
+      "name": "MAIN 03 — Verify Project Access"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-access-allowed",
+              "leftValue": "={{ Boolean($json.allowed || $json.data?.allowed) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -250,
+        0
+      ],
+      "id": "f15-aux-01-check-access",
+      "name": "AUX 01 — Check Project Access Result"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.backendUrl || $('MAIN 01 — Copilot Webhook Trigger').item.json.backendUrl || $env.BACKEND_INTERNAL_URL || \"http://localhost:5000\").replace(/\\/+$/, \"\") + \"/api/internal/copilot/issues\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $('MAIN 01 — Copilot Webhook Trigger').item.json.body?.internalSecret || $('MAIN 01 — Copilot Webhook Trigger').item.json.internalSecret || $env.INTERNAL_SERVICE_KEY || \"ai_jira_agent_internal_secret_2026\" }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.userId || $('MAIN 01 — Copilot Webhook Trigger').item.json.userId || \"\").trim() }}"
+            },
+            {
+              "name": "projectId",
+              "value": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.projectId || $('MAIN 01 — Copilot Webhook Trigger').item.json.projectId || \"\").trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f15-main-04-fetch-issues",
+      "name": "MAIN 04 — Fetch Project Issues & Metrics"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.backendUrl || $('MAIN 01 — Copilot Webhook Trigger').item.json.backendUrl || $env.BACKEND_INTERNAL_URL || \"http://localhost:5000\").replace(/\\/+$/, \"\") + \"/api/internal/copilot/members\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $('MAIN 01 — Copilot Webhook Trigger').item.json.body?.internalSecret || $('MAIN 01 — Copilot Webhook Trigger').item.json.internalSecret || $env.INTERNAL_SERVICE_KEY || \"ai_jira_agent_internal_secret_2026\" }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.userId || $('MAIN 01 — Copilot Webhook Trigger').item.json.userId || \"\").trim() }}"
+            },
+            {
+              "name": "projectId",
+              "value": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.projectId || $('MAIN 01 — Copilot Webhook Trigger').item.json.projectId || \"\").trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ],
+      "id": "f15-main-05-fetch-members",
+      "name": "MAIN 05 — Fetch Team Workload & Skills"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.backendUrl || $('MAIN 01 — Copilot Webhook Trigger').item.json.backendUrl || $env.BACKEND_INTERNAL_URL || \"http://localhost:5000\").replace(/\\/+$/, \"\") + \"/api/internal/copilot/history\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $('MAIN 01 — Copilot Webhook Trigger').item.json.body?.internalSecret || $('MAIN 01 — Copilot Webhook Trigger').item.json.internalSecret || $env.INTERNAL_SERVICE_KEY || \"ai_jira_agent_internal_secret_2026\" }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.userId || $('MAIN 01 — Copilot Webhook Trigger').item.json.userId || \"\").trim() }}"
+            },
+            {
+              "name": "projectId",
+              "value": "={{ String($('MAIN 01 — Copilot Webhook Trigger').item.json.body?.projectId || $('MAIN 01 — Copilot Webhook Trigger').item.json.projectId || \"\").trim() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "id": "f15-main-06-fetch-history",
+      "name": "MAIN 06 — Fetch Snapshots & Chat History"
+    },
+    {
+      "parameters": {
+        "jsCode": "const startedAt = Date.now();\nconst triggerItem = $('MAIN 01 — Copilot Webhook Trigger').item.json;\nconst reqBody = triggerItem.body || triggerItem || {};\nconst verifyRes = $('MAIN 03 — Verify Project Access').item.json || {};\nconst issuesRes = $('MAIN 04 — Fetch Project Issues & Metrics').item.json || {};\nconst membersRes = $('MAIN 05 — Fetch Team Workload & Skills').item.json || {};\nconst historyRes = $('MAIN 06 — Fetch Snapshots & Chat History').item.json || {};\n\nconst userId = String(reqBody.userId || '').trim();\nconst projectId = String(reqBody.projectId || '').trim();\nconst message = String(reqBody.message || '').trim();\nconst backendUrl = String(reqBody.backendUrl || $env.BACKEND_INTERNAL_URL || 'http://localhost:5000').replace(/\\/+$/, '');\nconst internalSecret = String(reqBody.internalSecret || $env.INTERNAL_SERVICE_KEY || 'ai_jira_agent_internal_secret_2026');\nconst geminiApiKey = String(reqBody.geminiApiKey || $env.GEMINI_API_KEY || '').trim();\nconst geminiModel = String(reqBody.geminiModel || 'gemini-3.5-flash-lite').replace(/^models\\//, '');\n\nconst project = verifyRes.data?.project || issuesRes.data?.project || { id: projectId, name: 'Dự án', projectKey: '' };\nconst issuesData = issuesRes.data || { project, metrics: { totalIssues: 0, toDo: 0, inProgress: 0, done: 0, remaining: 0, completionRate: 0, breakdown: { epic: 0, story: 0, task: 0, bug: 0 }, staleCount: 0, unassignedCount: 0 }, epicProgress: [], staleIssues: [], issues: [] };\nconst teamData = membersRes.data || { totalMembers: 0, members: [] };\nconst snapshots = historyRes.data?.snapshots || [];\nconst chatHistory = historyRes.data?.history || [];\n\n// Chuẩn hóa bản nháp AI (activeDraft)\nconst rawDraft = Array.isArray(reqBody.activeDraft) ? reqBody.activeDraft : [];\nlet draftStories = 0;\nlet draftTasks = 0;\nlet draftUnassigned = 0;\nconst storiesWithoutTasks = [];\nconst draftEpics = rawDraft.slice(0, 15).map((ep, ei) => {\n  const stories = Array.isArray(ep.stories) ? ep.stories : [];\n  draftStories += stories.length;\n  return {\n    title: ep.title || `Epic #${ei + 1}`,\n    storyCount: stories.length,\n    stories: stories.slice(0, 20).map((st, si) => {\n      const tasks = Array.isArray(st.tasks) ? st.tasks : [];\n      draftTasks += tasks.length;\n      if (tasks.length === 0) storiesWithoutTasks.push(st.title || `Story #${si + 1}`);\n      if (!st.assigneeName && !st.assigneeId) draftUnassigned += 1;\n      return {\n        title: st.title || `Story #${si + 1}`,\n        assignee: st.assigneeName || 'Chưa gán',\n        taskCount: tasks.length,\n      };\n    }),\n  };\n});\n\nconst draftSummary = {\n  hasDraft: rawDraft.length > 0,\n  totalEpics: rawDraft.length,\n  totalStories: draftStories,\n  totalTasks: draftTasks,\n  storiesWithoutTasks,\n  unassignedCount: draftUnassigned,\n  epics: draftEpics,\n};\n\nconst systemInstruction = [\n  'Bạn là **AI Project Copilot** tích hợp trong nền tảng **AI Requirement-to-Jira Agent**.',\n  'Nhiệm vụ: Hỗ trợ Project Manager / BA / Developer trả lời câu hỏi về dự án đang mở dựa 100% trên DỮ LIỆU THẬT từ PostgreSQL và Bản nháp AI.',\n  'NGUYÊN TẮC BẮT BUỘC:',\n  '1. Trả lời tiếng Việt tự nhiên, ngắn gọn, đi thẳng vào trọng tâm, định dạng Markdown rõ ràng.',\n  '2. TUYỆT ĐỐI KHÔNG bịa số liệu, mã issue hay tên thành viên ngoài dữ liệu cung cấp.',\n  '3. Luôn trích dẫn chính xác mã issue thật (ví dụ `KAN-12`) khi nhắc đến công việc cụ thể.',\n  '4. Nếu dữ liệu trống, thông báo rõ ràng và gợi ý thao tác tiếp theo.',\n  '5. Khi gợi ý phân công, kết hợp tải hiện tại (activeLoad) và thế mạnh kỹ năng (primaryStrength).',\n].join('\\n');\n\nconst historyBlock = chatHistory.length > 0\n  ? chatHistory.slice(-6).map((h) => `${h.role === 'user' ? 'Người dùng' : 'Copilot'}: ${h.content}`).join('\\n')\n  : '(Chưa có lịch sử trước đó)';\n\nconst contextPayload = {\n  project: issuesData.project || project,\n  metrics: issuesData.metrics,\n  epicProgress: issuesData.epicProgress,\n  staleInProgressIssues: issuesData.staleIssues,\n  issues: issuesData.issues,\n  teamMembers: teamData.members,\n  recentDailySnapshots: snapshots,\n  currentAiDraft: draftSummary,\n};\n\nconst userPrompt = [\n  '=== DỮ LIỆU THẬT CỦA DỰ ÁN (JSON) ===',\n  JSON.stringify(contextPayload),\n  '',\n  '=== LỊCH SỬ HỘI THOẠI GẦN ĐÂY ===',\n  historyBlock,\n  '',\n  '=== CÂU HỎI HIỆN TẠI ===',\n  message,\n].join('\\n');\n\nconst hasGeminiKey = Boolean(geminiApiKey);\nconst aiEndpointUrl = hasGeminiKey\n  ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiApiKey)}`\n  : `${backendUrl}/api/internal/copilot/fallback-reply`;\n\nconst aiRequestBody = hasGeminiKey\n  ? {\n      systemInstruction: { parts: [{ text: systemInstruction }] },\n      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],\n      generationConfig: { temperature: 0.3, maxOutputTokens: 1200 },\n    }\n  : {\n      project,\n      message,\n      issuesData,\n      teamData,\n      snapshots,\n      draftSummary,\n    };\n\nreturn [\n  {\n    json: {\n      startedAt,\n      userId,\n      projectId,\n      message,\n      backendUrl,\n      internalSecret,\n      project,\n      issuesData,\n      teamData,\n      snapshots,\n      draftSummary,\n      hasGeminiKey,\n      geminiModel,\n      aiEndpointUrl,\n      aiRequestBody,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "id": "f15-main-07-build-prompt",
+      "name": "MAIN 07 — Merge Context & Build Prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.aiEndpointUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $json.internalSecret }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.aiRequestBody) }}",
+        "options": {
+          "timeout": 25000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "f15-main-08-call-gemini",
+      "name": "MAIN 08 — Call Google Gemini AI"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('MAIN 07 — Merge Context & Build Prompt').item.json;\nconst aiRes = $input.item.json || {};\n\nlet reply = '';\nlet aiMode = ctx.hasGeminiKey ? 'n8n-gemini' : 'n8n-local-fallback';\nlet modelUsed = ctx.hasGeminiKey ? ctx.geminiModel : 'rule-based-grounded-engine';\nlet warning = null;\n\n// Trường hợp 1: Phản hồi chuẩn từ Google Gemini REST API\nif (Array.isArray(aiRes.candidates) && aiRes.candidates.length > 0) {\n  const parts = aiRes.candidates[0]?.content?.parts || [];\n  reply = parts.map((p) => p.text || '').join('').trim();\n}\n\n// Trường hợp 2: Phản hồi từ Backend fallback-reply endpoint\nif (!reply && aiRes.success === true && aiRes.data?.reply) {\n  reply = String(aiRes.data.reply).trim();\n  aiMode = aiRes.data.aiMode || 'n8n-local-fallback';\n  modelUsed = aiRes.data.modelUsed || 'rule-based-grounded-engine';\n}\n\n// Trường hợp 3: Gemini gặp lỗi mạng/quota -> tự sinh tóm tắt chuẩn từ dữ liệu thật (không bao giờ lỗi)\nif (!reply) {\n  const errDetail = aiRes.error?.message || aiRes.message || 'Không nhận được phản hồi từ Gemini';\n  warning = `Gemini tạm thời gián đoạn (${errDetail}), hệ thống đã chuyển sang chế độ tổng hợp trực tiếp từ CSDL.`;\n  aiMode = 'n8n-safe-fallback';\n  modelUsed = 'n8n-grounded-fallback';\n\n  const m = ctx.issuesData?.metrics || { totalIssues: 0, done: 0, inProgress: 0, toDo: 0, remaining: 0, completionRate: 0 };\n  const projName = ctx.project?.name || 'Dự án';\n  if (m.totalIssues === 0) {\n    reply = `### Tổng quan dự án **${projName}**\\n- Hiện chưa có Jira issue nào được đồng bộ vào cơ sở dữ liệu.${ctx.draftSummary?.hasDraft ? `\\n- Hiện có bản nháp AI gồm **${ctx.draftSummary.totalEpics} Epic / ${ctx.draftSummary.totalStories} Story / ${ctx.draftSummary.totalTasks} Task**.` : ''}`;\n  } else {\n    reply = [\n      `### Tổng quan tiến độ dự án **${projName}**`,\n      `- **Tổng số Issue:** **${m.totalIssues}** (**${m.done}** Done • **${m.inProgress}** In Progress • **${m.toDo}** To Do)`,\n      `- **Còn lại chưa xong:** **${m.remaining}** issues (**Hoàn thành: ${m.completionRate}%**)`,\n      `- **Số thành viên theo dõi:** **${ctx.teamData?.totalMembers || 0}**`,\n    ].join('\\n');\n  }\n}\n\n// Trích xuất mã issue thật được nhắc đến trong câu trả lời\nconst issuesList = ctx.issuesData?.issues || [];\nconst validKeys = new Set(issuesList.map((i) => String(i.key || '').toUpperCase()));\nconst matchedKeys = reply.match(/\\b[A-Z][A-Z0-9]{1,10}-\\d+\\b/g) || [];\nconst referencedIssues = [];\nfor (const k of matchedKeys) {\n  const upper = k.toUpperCase();\n  if (validKeys.has(upper) && !referencedIssues.includes(upper)) {\n    referencedIssues.push(upper);\n  }\n}\n\nconst m = ctx.issuesData?.metrics || { totalIssues: 0, remaining: 0, completionRate: 0 };\nconst contextStats = {\n  totalIssues: m.totalIssues || 0,\n  remainingIssues: m.remaining || 0,\n  completionRate: m.completionRate || 0,\n  totalMembers: ctx.teamData?.totalMembers || 0,\n  totalSnapshots: (ctx.snapshots || []).length,\n  hasDraft: Boolean(ctx.draftSummary?.hasDraft),\n  hasGeminiKey: Boolean(ctx.hasGeminiKey),\n};\n\nconst executionMs = Date.now() - (ctx.startedAt || Date.now());\n\nreturn [\n  {\n    json: {\n      userId: ctx.userId,\n      projectId: ctx.projectId,\n      backendUrl: ctx.backendUrl,\n      internalSecret: ctx.internalSecret,\n      userContent: ctx.message,\n      assistantContent: reply,\n      referencedIssues: referencedIssues.slice(0, 12),\n      contextStats,\n      aiMode,\n      modelUsed,\n      executionMs,\n      warning,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        0
+      ],
+      "id": "f15-main-09-parse-grounding",
+      "name": "MAIN 09 — Parse & Grounding Check"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.backendUrl + \"/api/internal/copilot/save-message\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $json.internalSecret }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ userId: $json.userId, projectId: $json.projectId, userContent: $json.userContent, assistantContent: $json.assistantContent, metadata: { executionSource: \"n8n-flow-15\", aiMode: $json.aiMode, modelUsed: $json.modelUsed, referencedIssues: $json.referencedIssues, contextStats: $json.contextStats, executionMs: $json.executionMs, warning: $json.warning } }) }}",
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        0
+      ],
+      "id": "f15-main-10-save-conversation",
+      "name": "MAIN 10 — Save Conversation to DB"
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed = $('MAIN 09 — Parse & Grounding Check').item.json;\nconst saved = $input.item.json || {};\n\nreturn [\n  {\n    json: {\n      success: true,\n      statusCode: 200,\n      reply: parsed.assistantContent,\n      userMessage: saved.data?.userMessage || null,\n      assistantMessage: saved.data?.assistantMessage || null,\n      referencedIssues: parsed.referencedIssues || [],\n      contextStats: parsed.contextStats || {},\n      executionSource: 'n8n-flow-15',\n      aiMode: parsed.aiMode,\n      modelUsed: parsed.modelUsed,\n      executionMs: parsed.executionMs,\n      warning: parsed.warning || null,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        0
+      ],
+      "id": "f15-main-11-build-response",
+      "name": "MAIN 11 — Build Copilot Response DTO"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.item.json || {};\nconst statusCode = input.statusCode || (input.allowed === false ? 403 : 400);\nconst message = input.message || input.error || 'Yêu cầu Project Copilot không hợp lệ hoặc không có quyền truy cập.';\n\nreturn [\n  {\n    json: {\n      success: false,\n      statusCode,\n      error: input.error || (statusCode === 403 ? 'ACCESS_DENIED' : 'BAD_REQUEST'),\n      message,\n      executionSource: 'n8n-flow-15',\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        320
+      ],
+      "id": "f15-aux-02-error-formatter",
+      "name": "AUX 02 — Shared Error Formatter"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode || 200 }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2000,
+        0
+      ],
+      "id": "f15-main-12-respond-backend",
+      "name": "MAIN 12 — Respond to Backend"
+    }
+  ],
+  "connections": {
+    "MAIN 01 — Copilot Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "MAIN 02 — Validate Copilot Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 02 — Validate Copilot Request": {
+      "main": [
+        [
+          {
+            "node": "MAIN 03 — Verify Project Access",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AUX 02 — Shared Error Formatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 03 — Verify Project Access": {
+      "main": [
+        [
+          {
+            "node": "AUX 01 — Check Project Access Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUX 01 — Check Project Access Result": {
+      "main": [
+        [
+          {
+            "node": "MAIN 04 — Fetch Project Issues & Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AUX 02 — Shared Error Formatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 04 — Fetch Project Issues & Metrics": {
+      "main": [
+        [
+          {
+            "node": "MAIN 05 — Fetch Team Workload & Skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 05 — Fetch Team Workload & Skills": {
+      "main": [
+        [
+          {
+            "node": "MAIN 06 — Fetch Snapshots & Chat History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 06 — Fetch Snapshots & Chat History": {
+      "main": [
+        [
+          {
+            "node": "MAIN 07 — Merge Context & Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 07 — Merge Context & Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "MAIN 08 — Call Google Gemini AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 08 — Call Google Gemini AI": {
+      "main": [
+        [
+          {
+            "node": "MAIN 09 — Parse & Grounding Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 09 — Parse & Grounding Check": {
+      "main": [
+        [
+          {
+            "node": "MAIN 10 — Save Conversation to DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 10 — Save Conversation to DB": {
+      "main": [
+        [
+          {
+            "node": "MAIN 11 — Build Copilot Response DTO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MAIN 11 — Build Copilot Response DTO": {
+      "main": [
+        [
+          {
+            "node": "MAIN 12 — Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUX 02 — Shared Error Formatter": {
+      "main": [
+        [
+          {
+            "node": "MAIN 12 — Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "pinData": {},
+  "active": false
+}

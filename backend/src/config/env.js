@@ -67,6 +67,13 @@ const env = {
   N8N_EXPORT_WEBHOOK_URL:
     process.env.N8N_EXPORT_WEBHOOK_URL ||
     'http://localhost:5678/webhook/export-documentation',
+
+  // Luồng 15: AI Project Copilot Webhook & Gemini Config
+  N8N_COPILOT_WEBHOOK_URL:
+    process.env.N8N_COPILOT_WEBHOOK_URL ||
+    'http://localhost:5678/webhook/project-copilot',
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
+  GEMINI_COPILOT_MODEL: process.env.GEMINI_COPILOT_MODEL || 'gemini-3.5-flash-lite',
 };
 
 module.exports = env;

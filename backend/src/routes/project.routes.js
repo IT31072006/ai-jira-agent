@@ -3,6 +3,7 @@ const ProjectController = require('../controllers/project.controller');
 const authMiddleware = require('../middleware/auth.middleware');
 
 const ExportController = require('../controllers/export.controller');
+const CopilotController = require('../controllers/copilot.controller');
 
 const router = express.Router();
 
@@ -18,5 +19,10 @@ router.delete('/:id', ProjectController.delete);
 // Luồng 12: Export Documentation (PDF & Markdown)
 router.get('/:projectId/export', ExportController.exportDocumentation);
 router.post('/:projectId/export', ExportController.exportDocumentation);
+
+// Luồng 15: AI Project Copilot (Chat hỏi-đáp theo ngữ cảnh dữ liệu thật của dự án)
+router.get('/:projectId/copilot/history', CopilotController.getHistory);
+router.post('/:projectId/copilot/chat', CopilotController.chat);
+router.delete('/:projectId/copilot/history', CopilotController.clearHistory);
 
 module.exports = router;

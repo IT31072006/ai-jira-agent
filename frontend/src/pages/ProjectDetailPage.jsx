@@ -4,6 +4,7 @@ import Navbar from '../components/layout/Navbar';
 import ProjectModal from '../components/project/ProjectModal';
 import ExportModal from '../components/project/ExportModal';
 import RequirementAnalyzer from '../components/ai/RequirementAnalyzer';
+import ProjectCopilotWidget from '../components/ai/ProjectCopilotWidget';
 import JiraWebhookSyncBoard from '../components/jira/JiraWebhookSyncBoard';
 import { projectApi } from '../api/projectApi';
 import {
@@ -262,6 +263,15 @@ export const ProjectDetailPage = () => {
         project={project}
         draftData={activeDraft}
       />
+
+      {/* Flow 15 AI Project Copilot Floating Assistant */}
+      {project && (
+        <ProjectCopilotWidget
+          key={`copilot-${project.id}`}
+          project={project}
+          activeDraft={activeDraft}
+        />
+      )}
     </div>
   );
 };
