@@ -99,7 +99,12 @@ export const LoginPage = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="login-password">Mật khẩu</label>
+            <div className="form-group-header">
+              <label htmlFor="login-password">Mật khẩu</label>
+              <Link to="/forgot-password" className="auth-forgot-link">
+                Quên mật khẩu?
+              </Link>
+            </div>
             <div className="input-with-icon">
               <Lock className="input-icon" size={18} />
               <input
@@ -146,11 +151,6 @@ export const LoginPage = () => {
 
         <div className="auth-footer">
           <p>
-            <Link to="/forgot-password" className="auth-link">
-              Quên mật khẩu?
-            </Link>
-          </p>
-          <p style={{ marginTop: '0.75rem' }}>
             Chưa có tài khoản?{' '}
             <Link to="/register" className="auth-link">
               Đăng ký tài khoản mới
