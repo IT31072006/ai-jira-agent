@@ -73,7 +73,7 @@ const env = {
     process.env.N8N_COPILOT_WEBHOOK_URL ||
     'http://localhost:5678/webhook/project-copilot',
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-  GEMINI_COPILOT_MODEL: process.env.GEMINI_COPILOT_MODEL || 'gemini-2.5-flash',
+  GEMINI_COPILOT_MODEL: process.env.GEMINI_COPILOT_MODEL || 'gemini-3.5-flash-lite',
 };
 
 module.exports = env;

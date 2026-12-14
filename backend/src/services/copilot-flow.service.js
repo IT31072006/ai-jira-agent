@@ -52,7 +52,7 @@ class CopilotFlowService {
       message: cleanMessage,
       activeDraft: Array.isArray(activeDraft) ? activeDraft : null,
       geminiApiKey: geminiApiKey || '',
-      geminiModel: env.GEMINI_COPILOT_MODEL || 'gemini-2.5-flash',
+      geminiModel: env.GEMINI_COPILOT_MODEL || 'gemini-3.5-flash-lite',
       backendUrl,
       internalSecret,
       requestId: `req-cop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,

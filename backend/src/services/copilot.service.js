@@ -526,7 +526,13 @@ class CopilotService {
       throw new Error('Chưa cấu hình Gemini API Key.');
     }
 
-    const candidateModels = [model, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest']
+    const candidateModels = [
+      model,
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-flash-latest',
+    ]
       .filter(Boolean)
       .filter((v, idx, arr) => arr.indexOf(v) === idx);
 
