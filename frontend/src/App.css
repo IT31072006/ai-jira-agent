@@ -4,26 +4,45 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 1.5rem;
-  background: var(--bg-primary);
+  padding: 2rem 1.25rem;
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(at 15% 10%, rgba(12, 102, 228, 0.08) 0px, transparent 48%),
+    radial-gradient(at 85% 90%, rgba(56, 189, 248, 0.08) 0px, transparent 48%),
+    radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
 .auth-card {
+  position: relative;
   width: 100%;
   max-width: 440px;
   background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 2.25rem 2.25rem 2rem;
+  box-shadow:
+    0 20px 25px -5px rgba(15, 23, 42, 0.07),
+    0 8px 10px -6px rgba(15, 23, 42, 0.04),
+    0 0 0 1px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-lg);
-  padding: 2.25rem;
-  box-shadow: var(--shadow-lg);
-  animation: fadeIn 0.4s ease-out;
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary) 0%, #38bdf8 100%);
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -33,39 +52,54 @@
 
 .auth-brand {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.85rem;
 }
 
 .auth-logo-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-sm);
-  background: var(--primary);
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
   color: white;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(9, 30, 66, 0.15);
+  box-shadow: 0 8px 16px -4px rgba(12, 102, 228, 0.35);
 }
 
 .auth-title {
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
 .auth-subtitle {
   font-size: 0.875rem;
   color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.auth-form .btn-primary {
+  padding: 0.65rem 1rem;
+  margin-top: 0.25rem;
+  font-weight: 600;
 }
 
 .auth-footer {
-  margin-top: 1.75rem;
+  margin-top: 1.65rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
   text-align: center;
   font-size: 0.875rem;
   color: var(--text-muted);
+}
+
+.auth-footer-secondary {
+  margin-top: 0.65rem;
 }
 
 .auth-link {
