@@ -11,6 +11,7 @@ const NotificationController = require('../controllers/notification.controller')
 const internalDashboardRoutes = require('./internal-dashboard.routes');
 const internalNotificationRoutes = require('./internal-notification.routes');
 const internalExportRoutes = require('./internal-export.routes');
+const internalCopilotRoutes = require('./internal-copilot.routes');
 
 const router = express.Router();
 
@@ -33,6 +34,9 @@ router.use('/internal/notifications', internalNotificationRoutes);
 
 // Internal routes: n8n Workflow 12 Documentation Export APIs
 router.use('/internal/export', internalExportRoutes);
+
+// Internal routes: n8n Workflow 15 AI Project Copilot APIs
+router.use('/internal/copilot', internalCopilotRoutes);
 
 // Alias cho webhook đồng bộ Jira theo chuẩn spec tài liệu
 router.post('/webhooks/jira-sync', JiraController.handleWebhook);
