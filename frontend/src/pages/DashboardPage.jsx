@@ -331,6 +331,17 @@ export const DashboardPage = () => {
             </div>
 
             <div className="dashboard-controls">
+              {lastUpdated && (
+                <div
+                  className="dashboard-updated-badge"
+                  title="Thời điểm đồng bộ số liệu Dashboard gần nhất"
+                >
+                  <span className="dashboard-updated-dot" />
+                  <Clock size={13} />
+                  <span>Cập nhật: {formatTime(lastUpdated)}</span>
+                </div>
+              )}
+
               {/* Dropdown lọc theo dự án */}
               <div className="dashboard-select-wrapper">
                 <select
@@ -394,7 +405,7 @@ export const DashboardPage = () => {
               {/* THẺ TỔNG QUAN CHỈ SỐ (SUMMARY CARDS) */}
               <div className="summary-cards-grid">
                 {/* 1. Tổng dự án */}
-                <div className="metric-card">
+                <div className="metric-card metric-card--projects">
                   <div className="metric-card-header">
                     <span className="metric-card-label">Dự án được cấp quyền</span>
                     <div className="metric-icon-badge icon-projects">
@@ -410,7 +421,7 @@ export const DashboardPage = () => {
                 </div>
 
                 {/* 2. Tổng Epics */}
-                <div className="metric-card">
+                <div className="metric-card metric-card--epics">
                   <div className="metric-card-header">
                     <span className="metric-card-label">Tổng số Epic</span>
                     <div className="metric-icon-badge icon-epics">
@@ -428,7 +439,7 @@ export const DashboardPage = () => {
                 </div>
 
                 {/* 3. Tổng Stories */}
-                <div className="metric-card">
+                <div className="metric-card metric-card--stories">
                   <div className="metric-card-header">
                     <span className="metric-card-label">Tổng số Story</span>
                     <div className="metric-icon-badge icon-stories">
@@ -446,7 +457,7 @@ export const DashboardPage = () => {
                 </div>
 
                 {/* 4. Tổng Tasks / Sub-tasks */}
-                <div className="metric-card">
+                <div className="metric-card metric-card--tasks">
                   <div className="metric-card-header">
                     <span className="metric-card-label">Tasks / Sub-tasks</span>
                     <div className="metric-icon-badge icon-tasks">
@@ -464,7 +475,7 @@ export const DashboardPage = () => {
                 </div>
 
                 {/* 5. Issue tạo trong tháng */}
-                <div className="metric-card">
+                <div className="metric-card metric-card--month">
                   <div className="metric-card-header">
                     <span className="metric-card-label">Issue trong tháng này</span>
                     <div className="metric-icon-badge icon-month">
@@ -1174,15 +1185,11 @@ export const DashboardPage = () => {
                     </div>
 
                     {lastUpdated && (
-                      <div
-                        style={{
-                          marginTop: '1rem',
-                          fontSize: '0.75rem',
-                          color: 'var(--text-muted)',
-                          textAlign: 'right',
-                        }}
-                      >
-                        Dữ liệu cập nhật lúc: {formatTime(lastUpdated)}
+                      <div className="dashboard-updated-footer-wrap">
+                        <span className="dashboard-updated-footer">
+                          <Clock size={12} />
+                          <span>Dữ liệu cập nhật lúc: {formatTime(lastUpdated)}</span>
+                        </span>
                       </div>
                     )}
                   </div>
