@@ -39,22 +39,24 @@ import {
   Play,
 } from 'lucide-react';
 
-// Custom Tooltip cho Recharts tương thích dark mode, memoized để tránh re-render thừa
+// Custom Tooltip cho Recharts, memoized để tránh re-render thừa
 const CustomChartTooltip = memo(({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
       <div className="recharts-custom-tooltip">
-        <div className="tooltip-title">{label}</div>
+        {label !== undefined && label !== null && String(label).trim() !== '' && (
+          <div className="tooltip-title">{label}</div>
+        )}
         {payload.map((entry, index) => (
           <div key={`tooltip-item-${index}`} className="tooltip-row">
-            <span>
+            <span className="tooltip-item-label">
               <span
                 className="tooltip-dot"
                 style={{ backgroundColor: entry.color || entry.fill }}
               ></span>
-              {entry.name}:
+              {entry.name}
             </span>
-            <strong>{entry.value}</strong>
+            <strong className="tooltip-item-value">{entry.value}</strong>
           </div>
         ))}
       </div>
@@ -563,33 +565,38 @@ export const DashboardPage = () => {
                             data={breakdownChartData}
                             margin={{ top: 10, right: 20, left: -10, bottom: 0 }}
                           >
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                             <XAxis
                               dataKey="name"
-                              stroke="#94a3b8"
+                              stroke="#64748b"
                               fontSize={12}
                               tickLine={false}
+                              axisLine={{ stroke: '#e2e8f0' }}
                             />
                             <YAxis
-                              stroke="#94a3b8"
+                              stroke="#64748b"
                               fontSize={12}
                               tickLine={false}
+                              axisLine={false}
                               allowDecimals={false}
                             />
-                            <Tooltip content={<CustomChartTooltip />} />
+                            <Tooltip
+                              content={<CustomChartTooltip />}
+                              cursor={{ fill: 'rgba(15, 23, 42, 0.04)', radius: 6 }}
+                            />
                             <Legend
                               wrapperStyle={{ paddingTop: '10px', fontSize: '12px' }}
                             />
                             <Bar
                               dataKey="Tháng này"
                               fill="#6366f1"
-                              radius={[4, 4, 0, 0]}
+                              radius={[6, 6, 0, 0]}
                               maxBarSize={45}
                             />
                             <Bar
                               dataKey="Toàn thời gian"
                               fill="#38bdf8"
-                              radius={[4, 4, 0, 0]}
+                              radius={[6, 6, 0, 0]}
                               maxBarSize={45}
                             />
                           </BarChart>
@@ -636,8 +643,8 @@ export const DashboardPage = () => {
                                   <Cell
                                     key={`cell-${index}`}
                                     fill={entry.color || '#6366f1'}
-                                    stroke="rgba(10, 13, 20, 0.8)"
-                                    strokeWidth={2}
+                                    stroke="#ffffff"
+                                    strokeWidth={2.5}
                                   />
                                 ))}
                               </Pie>
@@ -696,17 +703,19 @@ export const DashboardPage = () => {
                               <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                           <XAxis
                             dataKey="display_date"
-                            stroke="#94a3b8"
+                            stroke="#64748b"
                             fontSize={12}
                             tickLine={false}
+                            axisLine={{ stroke: '#e2e8f0' }}
                           />
                           <YAxis
-                            stroke="#94a3b8"
+                            stroke="#64748b"
                             fontSize={12}
                             tickLine={false}
+                            axisLine={false}
                             allowDecimals={false}
                           />
                           <Tooltip content={<CustomChartTooltip />} />
@@ -925,14 +934,14 @@ export const DashboardPage = () => {
                           <div className="chart-wrapper" style={{ height: '260px' }}>
                             <ResponsiveContainer width="100%" height="100%" debounce={50}>
                               <BarChart data={snapshotChartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                                <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} />
-                                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} allowDecimals={false} />
-                                <Tooltip content={<CustomChartTooltip />} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                                <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} />
+                                <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }} />
                                 <Legend wrapperStyle={{ paddingTop: '8px', fontSize: '11px' }} />
                                 <Bar dataKey="To Do" fill="#64748b" stackId="status" radius={[0, 0, 0, 0]} />
                                 <Bar dataKey="In Progress" fill="#3b82f6" stackId="status" radius={[0, 0, 0, 0]} />
-                                <Bar dataKey="Done" fill="#10b981" stackId="status" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="Done" fill="#10b981" stackId="status" radius={[6, 6, 0, 0]} />
                               </BarChart>
                             </ResponsiveContainer>
                           </div>
@@ -951,9 +960,9 @@ export const DashboardPage = () => {
                           <div className="chart-wrapper" style={{ height: '260px' }}>
                             <ResponsiveContainer width="100%" height="100%" debounce={50}>
                               <LineChart data={snapshotChartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                                <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} />
-                                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} domain={[0, 100]} unit="%" />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                                <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} />
+                                <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} unit="%" />
                                 <Tooltip content={<CustomChartTooltip />} />
                                 <Legend wrapperStyle={{ paddingTop: '8px', fontSize: '11px' }} />
                                 <Line
@@ -961,8 +970,8 @@ export const DashboardPage = () => {
                                   dataKey="Tỷ lệ hoàn thành (%)"
                                   stroke="#6366f1"
                                   strokeWidth={2.5}
-                                  dot={{ r: 4, fill: '#6366f1' }}
-                                  activeDot={{ r: 6 }}
+                                  dot={{ r: 4, fill: '#6366f1', stroke: '#ffffff', strokeWidth: 1.5 }}
+                                  activeDot={{ r: 6, fill: '#6366f1', stroke: '#ffffff', strokeWidth: 2 }}
                                 />
                               </LineChart>
                             </ResponsiveContainer>
