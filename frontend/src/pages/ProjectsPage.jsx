@@ -13,7 +13,8 @@ import {
   Search,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
+  X,
+  RotateCcw,
 } from 'lucide-react';
 
 export const ProjectsPage = () => {
@@ -177,7 +178,7 @@ export const ProjectsPage = () => {
           {/* Search Bar */}
           {projects.length > 0 && (
             <div className="search-bar-wrapper">
-              <div className="input-with-icon">
+              <div className="input-with-icon search-bar-input-box">
                 <Search size={18} className="input-icon" />
                 <input
                   type="text"
@@ -185,7 +186,23 @@ export const ProjectsPage = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => setSearchQuery('')}
+                    title="Xóa từ khóa tìm kiếm"
+                    aria-label="Xóa từ khóa tìm kiếm"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
               </div>
+              {searchQuery && (
+                <span className="search-result-count">
+                  Tìm thấy {filteredProjects.length} / {projects.length} dự án
+                </span>
+              )}
             </div>
           )}
 
@@ -197,18 +214,35 @@ export const ProjectsPage = () => {
             </div>
           ) : filteredProjects.length === 0 ? (
             <div className="empty-state-card">
-              <div className="empty-icon-badge">
-                <FolderPlus size={32} />
+              <div
+                className={`empty-icon-badge ${searchQuery ? 'empty-icon-badge--search' : ''}`}
+              >
+                {searchQuery ? <Search size={30} /> : <FolderPlus size={32} />}
               </div>
               <h3>
                 {searchQuery ? 'Không tìm thấy dự án phù hợp' : 'Chưa có dự án nào'}
               </h3>
               <p>
-                {searchQuery
-                  ? 'Vui lòng thử tìm kiếm bằng từ khóa khác.'
-                  : 'Bắt đầu bằng cách tạo không gian làm việc đầu tiên để quản lý yêu cầu phần mềm và sinh Jira Epics/Stories.'}
+                {searchQuery ? (
+                  <>
+                    Không có dự án nào khớp với từ khóa{' '}
+                    <span className="empty-search-keyword">&ldquo;{searchQuery}&rdquo;</span>.
+                    Vui lòng thử tìm kiếm bằng tên hoặc mô tả khác.
+                  </>
+                ) : (
+                  'Bắt đầu bằng cách tạo không gian làm việc đầu tiên để quản lý yêu cầu phần mềm và sinh Jira Epics/Stories.'
+                )}
               </p>
-              {!searchQuery && (
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="btn btn-outline btn-sm"
+                >
+                  <RotateCcw size={15} />
+                  <span>Xóa bộ lọc tìm kiếm</span>
+                </button>
+              ) : (
                 <button
                   onClick={handleOpenCreateModal}
                   className="btn btn-primary"
@@ -228,8 +262,13 @@ export const ProjectsPage = () => {
                   onClick={() => navigate(`/projects/${project.id}`)}
                 >
                   <div className="project-card-header">
-                    <div className="project-icon-box">
-                      <FolderGit2 size={20} />
+                    <div className="project-card-header-left">
+                      <div className="project-icon-box">
+                        <FolderGit2 size={20} />
+                      </div>
+                      {project.project_key && (
+                        <span className="project-key-pill">{project.project_key}</span>
+                      )}
                     </div>
                     <div className="project-actions">
                       <button
