@@ -396,11 +396,71 @@ export const DashboardPage = () => {
 
           {/* Loading Skeleton */}
           {loading ? (
-            <div className="loading-container" style={{ padding: '4rem 0' }}>
-              <div className="spinner"></div>
-              <p style={{ marginTop: '1rem', color: 'var(--text-secondary)' }}>
-                Đang tổng hợp dữ liệu thống kê PostgreSQL...
-              </p>
+            <div
+              className="dashboard-skeleton-wrapper"
+              role="status"
+              aria-label="Đang tổng hợp dữ liệu thống kê Dashboard"
+            >
+              {/* 5 KPI Summary Card Skeletons */}
+              <div className="summary-cards-grid">
+                {[0, 1, 2, 3, 4].map((idx) => (
+                  <div key={`kpi-skel-${idx}`} className="metric-card skeleton-metric-card">
+                    <div className="metric-card-header">
+                      <div className="skeleton-box" style={{ width: '58%', height: '14px' }} />
+                      <div
+                        className="skeleton-box skeleton-circle"
+                        style={{ width: '38px', height: '38px' }}
+                      />
+                    </div>
+                    <div className="metric-value-row">
+                      <div className="skeleton-box" style={{ width: '56px', height: '34px' }} />
+                      <div
+                        className="skeleton-box skeleton-pill"
+                        style={{ width: '88px', height: '22px' }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Completion Rate Banner Skeleton */}
+              <div className="skeleton-hero-card">
+                <div className="skeleton-hero-top">
+                  <div className="skeleton-hero-left">
+                    <div
+                      className="skeleton-box skeleton-pill"
+                      style={{ width: '165px', height: '22px' }}
+                    />
+                    <div className="skeleton-box" style={{ width: '270px', height: '24px' }} />
+                  </div>
+                  <div className="skeleton-hero-right">
+                    <div className="skeleton-box" style={{ width: '76px', height: '34px' }} />
+                    <div className="skeleton-box" style={{ width: '125px', height: '14px' }} />
+                  </div>
+                </div>
+                <div
+                  className="skeleton-box skeleton-pill"
+                  style={{ width: '100%', height: '12px' }}
+                />
+              </div>
+
+              {/* Charts Row Skeleton */}
+              <div className="charts-grid-row">
+                {[0, 1].map((idx) => (
+                  <div key={`chart-skel-${idx}`} className="chart-card">
+                    <div className="chart-card-header">
+                      <div style={{ width: '100%' }}>
+                        <div
+                          className="skeleton-box"
+                          style={{ width: '55%', height: '18px', marginBottom: '0.5rem' }}
+                        />
+                        <div className="skeleton-box" style={{ width: '78%', height: '13px' }} />
+                      </div>
+                    </div>
+                    <div className="skeleton-box skeleton-chart-canvas" />
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <>
@@ -815,9 +875,32 @@ export const DashboardPage = () => {
                   )}
 
                   {historyLoading ? (
-                    <div style={{ textAlign: 'center', padding: '2rem 0', color: 'var(--text-muted)' }}>
-                      <div className="spinner" style={{ margin: '0 auto 0.75rem' }}></div>
-                      <p>Đang tải dữ liệu lịch sử snapshot...</p>
+                    <div role="status" aria-label="Đang tải dữ liệu lịch sử snapshot">
+                      <div className="skeleton-box skeleton-history-banner" />
+                      <div className="skeleton-delta-grid">
+                        {[0, 1, 2].map((idx) => (
+                          <div key={`delta-skel-${idx}`} className="skeleton-delta-card">
+                            <div className="skeleton-box" style={{ width: '65%', height: '12px' }} />
+                            <div className="skeleton-box" style={{ width: '48%', height: '24px' }} />
+                          </div>
+                        ))}
+                      </div>
+                      <div className="charts-grid-row" style={{ marginBottom: 0 }}>
+                        {[0, 1].map((idx) => (
+                          <div key={`hist-chart-skel-${idx}`} className="chart-card" style={{ marginBottom: 0 }}>
+                            <div className="chart-card-header">
+                              <div style={{ width: '100%' }}>
+                                <div
+                                  className="skeleton-box"
+                                  style={{ width: '50%', height: '16px', marginBottom: '0.45rem' }}
+                                />
+                                <div className="skeleton-box" style={{ width: '75%', height: '12px' }} />
+                              </div>
+                            </div>
+                            <div className="skeleton-box" style={{ width: '100%', height: '220px', borderRadius: '10px' }} />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ) : snapshots.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '2.5rem 1rem', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)' }}>
