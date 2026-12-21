@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, FolderPlus, Edit3, AlertCircle } from 'lucide-react';
 
 export const ProjectModal = ({ isOpen, onClose, onSubmit, initialData = null, isSubmitting = false }) => {
@@ -23,7 +23,24 @@ export const ProjectModal = ({ isOpen, onClose, onSubmit, initialData = null, is
     setError('');
   }
 
+  useEffect(() => {
+    if (!isOpen || isSubmitting) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
+
   if (!isOpen) return null;
+
+  const getCounterClass = (length, limit) => {
+    if (length > limit) return 'char-counter char-counter--limit';
+    if (length >= Math.floor(limit * 0.85)) return 'char-counter char-counter--warn';
+    return 'char-counter';
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,15 +72,34 @@ export const ProjectModal = ({ isOpen, onClose, onSubmit, initialData = null, is
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div className="modal-title-group">
             <div className="modal-icon-badge">
               {isEdit ? <Edit3 size={18} /> : <FolderPlus size={18} />}
             </div>
-            <h3>{isEdit ? 'Chỉnh sửa dự án' : 'Tạo dự án mới'}</h3>
+            <div>
+              <h3 id="project-modal-title">{isEdit ? 'Chỉnh sửa dự án' : 'Tạo dự án mới'}</h3>
+              <p className="modal-subtitle">
+                {isEdit
+                  ? 'Cập nhật thông tin không gian làm việc của dự án'
+                  : 'Khởi tạo không gian quản lý yêu cầu & đồng bộ Jira'}
+              </p>
+            </div>
           </div>
-          <button className="modal-close-btn" onClick={onClose} aria-label="Đóng">
+          <button
+            type="button"
+            className="modal-close-btn"
+            onClick={onClose}
+            aria-label="Đóng"
+            disabled={isSubmitting}
+          >
             <X size={18} />
           </button>
         </div>
@@ -91,7 +127,10 @@ export const ProjectModal = ({ isOpen, onClose, onSubmit, initialData = null, is
               autoFocus
               required
             />
-            <span className="form-hint">Tối đa 150 ký tự</span>
+            <div className="modal-field-meta">
+              <span className="form-hint">Tối đa 150 ký tự</span>
+              <span className={getCounterClass(name.length, 150)}>{name.length}/150</span>
+            </div>
           </div>
 
           <div className="form-group">
@@ -108,7 +147,10 @@ export const ProjectModal = ({ isOpen, onClose, onSubmit, initialData = null, is
               disabled={isSubmitting}
               maxLength={10}
             />
-            <span className="form-hint">Mã dự án tương ứng trên Jira Cloud (tùy chọn)</span>
+            <div className="modal-field-meta">
+              <span className="form-hint">Mã dự án tương ứng trên Jira Cloud (tùy chọn)</span>
+              <span className={getCounterClass(projectKey.length, 10)}>{projectKey.length}/10</span>
+            </div>
           </div>
 
           <div className="form-group">
@@ -122,7 +164,12 @@ export const ProjectModal = ({ isOpen, onClose, onSubmit, initialData = null, is
               placeholder="Mô tả mục tiêu, đối tượng sử dụng hoặc bối cảnh của phần mềm..."
               disabled={isSubmitting}
             />
-            <span className="form-hint">Tùy chọn, tối đa 2000 ký tự</span>
+            <div className="modal-field-meta">
+              <span className="form-hint">Tùy chọn, tối đa 2000 ký tự</span>
+              <span className={getCounterClass(description.length, 2000)}>
+                {description.length}/2000
+              </span>
+            </div>
           </div>
 
           <div className="modal-footer">
