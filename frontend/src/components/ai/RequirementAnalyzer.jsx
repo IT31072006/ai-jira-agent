@@ -24,6 +24,7 @@ import {
   ChevronDown,
   ChevronRight,
   Zap,
+  Clock,
 } from 'lucide-react';
 import ExportModal from '../project/ExportModal';
 
@@ -1275,23 +1276,23 @@ export const RequirementAnalyzer = ({ project, onDraftChange }) => {
             {/* Agile KPI Summary Row */}
             <div className="agile-kpi-summary-row">
               <div className="agile-kpi-pill">
-                <Layers size={14} className="text-purple-600" />
+                <Layers size={14} className="kpi-icon-epic" />
                 <span><strong>{totalEpicsCount}</strong> Epics</span>
               </div>
               <div className="agile-kpi-pill">
-                <Bookmark size={14} className="text-blue-600" />
+                <Bookmark size={14} className="kpi-icon-story" />
                 <span><strong>{totalStoriesCount}</strong> Stories</span>
               </div>
               <div className="agile-kpi-pill">
-                <CheckSquare size={14} className="text-green-600" />
+                <CheckSquare size={14} className="kpi-icon-task" />
                 <span><strong>{totalTasksCount}</strong> Tasks</span>
               </div>
               <div className="agile-kpi-pill agile-kpi-pill--highlight" title="Tổng độ phức tạp Story Points theo dãy Fibonacci">
-                <Zap size={14} className="text-amber-500" />
+                <Zap size={14} className="kpi-icon-sp" />
                 <span>Tổng ước lượng: <strong>{totalStoryPointsCount}</strong> SP</span>
               </div>
               <div className="agile-kpi-pill" title="Tổng thời gian làm việc ước tính">
-                <span style={{ fontSize: '0.85rem' }}>⏱️</span>
+                <Clock size={14} className="kpi-icon-time" />
                 <span>Thời gian: <strong>{totalEstimatedHoursCount}</strong> giờ (~{parseFloat((totalEstimatedHoursCount / 8).toFixed(1))} man-day)</span>
               </div>
             </div>

@@ -633,7 +633,7 @@ export const JiraWebhookSyncBoard = ({ project }) => {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div className="table-responsive sync-table-frame">
               <table className="sync-table">
                 <thead>
                   <tr>
@@ -679,9 +679,7 @@ export const JiraWebhookSyncBoard = ({ project }) => {
                               <span>{iss.assignee}</span>
                             </span>
                           ) : (
-                            <span className="text-muted" style={{ fontSize: '0.78rem' }}>
-                              Chưa giao
-                            </span>
+                            <span className="sync-unassigned-text">Chưa giao</span>
                           )}
                         </td>
                         <td>
@@ -749,48 +747,27 @@ export const JiraWebhookSyncBoard = ({ project }) => {
               </table>
 
               {issues.length > pageSize && (
-                <div
-                  className="table-pagination"
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '0.75rem 1rem',
-                    borderTop: '1px solid var(--border-subtle)',
-                    fontSize: '0.825rem',
-                    color: 'var(--text-secondary)',
-                    flexWrap: 'wrap',
-                    gap: '0.75rem',
-                  }}
-                >
+                <div className="table-pagination">
                   <div>
                     Hiển thị <strong>{(currentPage - 1) * pageSize + 1}</strong> –{' '}
                     <strong>{Math.min(currentPage * pageSize, issues.length)}</strong> trên tổng số{' '}
                     <strong>{issues.length}</strong> issues
                   </div>
-                  <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                  <div className="table-pagination-controls">
                     <button
                       type="button"
                       className="btn btn-sm btn-outline"
-                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.78rem' }}
                       disabled={currentPage === 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     >
                       ‹ Trang trước
                     </button>
-                    <span
-                      style={{
-                        padding: '0 0.5rem',
-                        fontWeight: 600,
-                        color: 'var(--text-primary)',
-                      }}
-                    >
+                    <span className="table-pagination-page">
                       {currentPage} / {totalPages}
                     </span>
                     <button
                       type="button"
                       className="btn btn-sm btn-outline"
-                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.78rem' }}
                       disabled={currentPage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     >

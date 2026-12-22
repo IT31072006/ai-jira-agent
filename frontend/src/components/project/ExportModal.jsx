@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { exportApi, downloadBlob } from '../../api/exportApi';
 import {
   Download,
@@ -23,6 +23,17 @@ export const ExportModal = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  useEffect(() => {
+    if (!isOpen || loading) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, onClose]);
 
   if (!isOpen || !project) return null;
 
@@ -73,268 +84,148 @@ export const ExportModal = ({
   };
 
   return (
-    <div
-      className="modal-overlay"
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.7)',
-        backdropFilter: 'blur(5px)',
-        WebkitBackdropFilter: 'blur(5px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem',
-      }}
-    >
+    <div className="modal-overlay" onClick={loading ? undefined : onClose}>
       <div
-        className="modal-dialog"
-        style={{
-          maxWidth: '580px',
-          width: '100%',
-          backgroundColor: '#ffffff',
-          borderRadius: '14px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
-          border: '1px solid #e2e8f0',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          position: 'relative',
-          zIndex: 1001,
-        }}
+        className="modal-dialog export-modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="export-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="modal-header"
-          style={{
-            backgroundColor: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            padding: '1.25rem 1.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <div
-              className="modal-header-icon"
-              style={{
-                background: 'rgba(37, 99, 235, 0.1)',
-                color: '#2563eb',
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Download size={22} />
+        <div className="modal-header">
+          <div className="modal-title-group">
+            <div className="modal-icon-badge">
+              <Download size={20} />
             </div>
             <div>
-              <h3 className="modal-title" style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#0f172a' }}>
-                Xuất tài liệu dự án
-              </h3>
-              <p className="modal-subtitle" style={{ margin: '0.2rem 0 0 0', fontSize: '0.8125rem', color: '#64748b' }}>
+              <h3 id="export-modal-title">Xuất tài liệu dự án</h3>
+              <p className="modal-subtitle">
                 Xuất toàn bộ cây cấu trúc Epic → Story → Task theo chuẩn PDF hoặc Markdown
               </p>
             </div>
           </div>
           <button
+            type="button"
             className="modal-close-btn"
             onClick={onClose}
             disabled={loading}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              color: '#64748b',
-              padding: '0.4rem',
-              borderRadius: '6px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            aria-label="Đóng"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        <div className="modal-body" style={{ padding: '1.25rem 1.5rem', backgroundColor: '#ffffff' }}>
+        <div className="export-modal-body">
           {error && (
-            <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
+            <div className="alert alert-error">
               <AlertCircle size={18} className="alert-icon" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="alert alert-success" style={{ marginBottom: '1rem' }}>
+            <div className="alert alert-success">
               <CheckCircle2 size={18} className="alert-icon" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {/* Chọn định dạng tài liệu */}
-          <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-            <label className="form-label" style={{ fontWeight: 600, color: '#1e293b', fontSize: '0.875rem', marginBottom: '0.5rem', display: 'block' }}>
-              1. Chọn định dạng xuất (Format)
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-              <div
+          <div className="form-group export-modal-section">
+            <label>1. Chọn định dạng xuất (Format)</label>
+            <div className="export-option-grid">
+              <button
+                type="button"
                 onClick={() => setFormat('pdf')}
-                style={{
-                  border: format === 'pdf' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                  background: format === 'pdf' ? '#eff6ff' : '#ffffff',
-                  borderRadius: '10px',
-                  padding: '0.9rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  transition: 'all 0.2s ease',
-                  boxShadow: format === 'pdf' ? '0 2px 8px rgba(37, 99, 235, 0.15)' : 'none',
-                }}
+                className={`export-option-card ${format === 'pdf' ? 'export-option-card--selected' : ''}`}
               >
-                <div style={{ color: '#ef4444', flexShrink: 0 }}>
+                <div className="export-option-icon export-option-icon--pdf">
                   <FileText size={26} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.92rem', color: '#0f172a' }}>Tài liệu PDF (.pdf)</div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>Hỗ trợ Unicode, phân trang, in ấn</div>
+                  <div className="export-option-title">Tài liệu PDF (.pdf)</div>
+                  <div className="export-option-desc">Hỗ trợ Unicode, phân trang, in ấn</div>
                 </div>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
                 onClick={() => setFormat('markdown')}
-                style={{
-                  border: format === 'markdown' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                  background: format === 'markdown' ? '#eff6ff' : '#ffffff',
-                  borderRadius: '10px',
-                  padding: '0.9rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  transition: 'all 0.2s ease',
-                  boxShadow: format === 'markdown' ? '0 2px 8px rgba(37, 99, 235, 0.15)' : 'none',
-                }}
+                className={`export-option-card ${format === 'markdown' ? 'export-option-card--selected' : ''}`}
               >
-                <div style={{ color: '#0284c7', flexShrink: 0 }}>
+                <div className="export-option-icon export-option-icon--md">
                   <FileCode size={26} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.92rem', color: '#0f172a' }}>Markdown (.md)</div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>Cấu trúc Heading, VS Code/GitHub</div>
+                  <div className="export-option-title">Markdown (.md)</div>
+                  <div className="export-option-desc">Cấu trúc Heading, VS Code/GitHub</div>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 
           {/* Chọn nguồn dữ liệu */}
-          <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-            <label className="form-label" style={{ fontWeight: 600, color: '#1e293b', fontSize: '0.875rem', marginBottom: '0.5rem', display: 'block' }}>
-              2. Chọn nguồn dữ liệu (Data Source)
-            </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-              <div
+          <div className="form-group export-modal-section">
+            <label>2. Chọn nguồn dữ liệu (Data Source)</label>
+            <div className="export-option-grid">
+              <button
+                type="button"
                 onClick={() => setSource('jira')}
-                style={{
-                  border: source === 'jira' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                  background: source === 'jira' ? '#eff6ff' : '#ffffff',
-                  borderRadius: '10px',
-                  padding: '0.9rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  transition: 'all 0.2s ease',
-                  boxShadow: source === 'jira' ? '0 2px 8px rgba(37, 99, 235, 0.15)' : 'none',
-                }}
+                className={`export-option-card ${source === 'jira' ? 'export-option-card--selected' : ''}`}
               >
-                <div style={{ color: '#2563eb', flexShrink: 0 }}>
+                <div className="export-option-icon export-option-icon--jira">
                   <Database size={24} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.92rem', color: '#0f172a' }}>Jira Issues</div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>Đã đồng bộ từ Jira Cloud</div>
+                  <div className="export-option-title">Jira Issues</div>
+                  <div className="export-option-desc">Đã đồng bộ từ Jira Cloud</div>
                 </div>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
+                disabled={!hasDraft}
                 onClick={() => {
                   if (hasDraft) setSource('draft');
                 }}
-                style={{
-                  border: source === 'draft' ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                  background: source === 'draft' ? '#eff6ff' : hasDraft ? '#ffffff' : '#f8fafc',
-                  opacity: hasDraft ? 1 : 0.6,
-                  borderRadius: '10px',
-                  padding: '0.9rem',
-                  cursor: hasDraft ? 'pointer' : 'not-allowed',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  transition: 'all 0.2s ease',
-                  boxShadow: source === 'draft' ? '0 2px 8px rgba(37, 99, 235, 0.15)' : 'none',
-                }}
+                className={`export-option-card ${
+                  source === 'draft' ? 'export-option-card--selected' : ''
+                } ${!hasDraft ? 'export-option-card--disabled' : ''}`}
               >
-                <div style={{ color: '#0052cc', flexShrink: 0 }}>
+                <div className="export-option-icon export-option-icon--draft">
                   <Layers size={24} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.92rem', color: '#0f172a' }}>Bản nháp AI hiện tại</div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
+                  <div className="export-option-title">Bản nháp AI hiện tại</div>
+                  <div className="export-option-desc">
                     {hasDraft ? `Đang có ${draftData.length} Epic nháp` : 'Chưa có bản nháp trên trang'}
                   </div>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 
           {/* Hộp tóm tắt thông tin */}
-          <div
-            style={{
-              padding: '0.85rem 1rem',
-              borderRadius: '8px',
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              fontSize: '0.85rem',
-              color: '#334155',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-              <span style={{ color: '#64748b' }}>Dự án:</span>
-              <span style={{ fontWeight: 600, color: '#0f172a' }}>{project.name}</span>
+          <div className="export-summary-box">
+            <div className="export-summary-row">
+              <span className="export-summary-label">Dự án:</span>
+              <span className="export-summary-value">{project.name}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-              <span style={{ color: '#64748b' }}>Mã dự án (Key):</span>
-              <span style={{ fontWeight: 600, color: '#0f172a' }}>{project.project_key || 'KAN'}</span>
+            <div className="export-summary-row">
+              <span className="export-summary-label">Mã dự án (Key):</span>
+              <span className="export-summary-value">{project.project_key || 'KAN'}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: '#64748b' }}>File dự kiến:</span>
-              <code style={{ color: '#2563eb', backgroundColor: '#eff6ff', padding: '0.2rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600 }}>
-                AI-Jira-Agent-{(project.project_key || 'KAN').toUpperCase()}-{new Date().toISOString().slice(0, 10)}.{format === 'markdown' ? 'md' : 'pdf'}
+            <div className="export-summary-row">
+              <span className="export-summary-label">File dự kiến:</span>
+              <code className="export-filename-code">
+                AI-Jira-Agent-{(project.project_key || 'KAN').toUpperCase()}-
+                {new Date().toISOString().slice(0, 10)}.{format === 'markdown' ? 'md' : 'pdf'}
               </code>
             </div>
           </div>
         </div>
 
-        <div
-          className="modal-footer"
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '0.75rem',
-            padding: '1rem 1.5rem',
-            backgroundColor: '#f8fafc',
-            borderTop: '1px solid #e2e8f0',
-            margin: 0,
-          }}
-        >
+        <div className="modal-footer export-modal-footer">
           <button
             type="button"
             className="btn btn-outline"
@@ -349,7 +240,6 @@ export const ExportModal = ({
             onClick={handleExport}
             disabled={loading}
             id="confirm-export-btn"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
           >
             {loading ? (
               <>

@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   FileText,
   Download,
+  ChevronRight,
 } from 'lucide-react';
 
 export const ProjectDetailPage = () => {
@@ -117,9 +118,22 @@ export const ProjectDetailPage = () => {
         <div className="container">
           {/* Breadcrumb / Back button */}
           <div className="detail-top-nav">
+            <nav className="detail-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/projects" className="breadcrumb-link">
+                Dự án
+              </Link>
+              <ChevronRight size={15} className="breadcrumb-sep" />
+              <span className="breadcrumb-current">
+                {project ? project.name : 'Chi tiết dự án'}
+              </span>
+              {project?.project_key && (
+                <span className="project-key-pill">{project.project_key}</span>
+              )}
+            </nav>
+
             <Link to="/projects" className="btn-back">
-              <ArrowLeft size={16} />
-              <span>Quay lại danh sách dự án</span>
+              <ArrowLeft size={15} />
+              <span>Quay lại danh sách</span>
             </Link>
           </div>
 
@@ -146,19 +160,26 @@ export const ProjectDetailPage = () => {
               <div className="project-detail-header">
                 <div className="project-header-info">
                   <div className="project-icon-large">
-                    <FolderGit2 size={32} />
+                    <FolderGit2 size={30} />
                   </div>
                   <div>
-                    <span className="badge badge-success">Workspace Active</span>
-                    <h1 className="project-title-large">{project.name}</h1>
-                    <p className="project-id-text">
-                      Project ID: <code>{project.id}</code>
+                    <div className="project-header-badges">
+                      <span className="badge badge-success">Workspace Active</span>
                       {project.project_key && (
-                        <span style={{ marginLeft: '0.75rem' }}>
-                          Jira Key: <code style={{ color: 'var(--primary)', background: 'var(--primary-light)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{project.project_key}</code>
+                        <span className="project-key-pill">{project.project_key}</span>
+                      )}
+                    </div>
+                    <h1 className="project-title-large">{project.name}</h1>
+                    <div className="project-id-text">
+                      <span>
+                        Project ID: <code>{project.id}</code>
+                      </span>
+                      {project.project_key && (
+                        <span>
+                          Jira Key: <code className="project-jira-key-code">{project.project_key}</code>
                         </span>
                       )}
-                    </p>
+                    </div>
                   </div>
                 </div>
 
@@ -168,7 +189,6 @@ export const ProjectDetailPage = () => {
                     className="btn btn-primary"
                     id="export-project-btn"
                     title="Xuất tài liệu PDF hoặc Markdown"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
                   >
                     <Download size={16} />
                     <span>Xuất tài liệu</span>
