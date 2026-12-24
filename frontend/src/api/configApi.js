@@ -32,8 +32,12 @@ export const configApi = {
     return response.data;
   },
 
-  testStandup: async (channel = null) => {
-    const response = await apiClient.post('/config/test-standup', { channel });
+  testStandup: async (channel = null, standupTime = null, standupTimezone = null) => {
+    const response = await apiClient.post('/config/test-standup', {
+      channel,
+      standup_time: standupTime,
+      standup_timezone: standupTimezone,
+    });
     return response.data;
   },
 

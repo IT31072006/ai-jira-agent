@@ -171,11 +171,19 @@ class ConfigController {
   static async testStandup(req, res, next) {
     try {
       const userId = req.user.id;
-      const { channel } = req.body || {};
+      const {
+        channel,
+        standup_time,
+        standupTime,
+        standup_timezone,
+        standupTimezone,
+      } = req.body || {};
       const AutomationService = require('../services/automation.service');
       const result = await AutomationService.triggerStandup(userId, {
         isManual: true,
         customChannel: channel,
+        customTime: standup_time || standupTime || null,
+        customTimezone: standup_timezone || standupTimezone || null,
       });
       return res.status(200).json(result);
     } catch (error) {

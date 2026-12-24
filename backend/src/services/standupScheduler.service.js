@@ -76,13 +76,23 @@ class StandupSchedulerService {
           if (daysConfig === 'mon-fri' && isWeekend) {
             continue; // Skip weekends for mon-fri schedule
           }
+          if (daysConfig === 'mon' && dayOfWeek !== 'mon') {
+            continue; // Only run on Monday
+          }
 
-          // 3. Idempotency: Check if already executed in the last 2 hours (prevent duplicate triggers)
+          // 3. Idempotency: Prevent duplicate triggers for the same scheduledTime window
           const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+          const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000);
           const checkLog = await db.query(
             `SELECT id FROM automation_execution_logs 
-             WHERE user_id = $1 AND trigger_type = 'SCHEDULE' AND created_at >= $2 LIMIT 1`,
-            [config.user_id, twoHoursAgo]
+             WHERE user_id = $1
+               AND trigger_type = 'SCHEDULE'
+               AND (
+                 created_at >= $2
+                 OR (created_at >= $3 AND response_data->>'scheduledTime' = $4)
+               )
+             LIMIT 1`,
+            [config.user_id, twoMinutesAgo, twoHoursAgo, targetTime]
           );
 
           if (checkLog.rows && checkLog.rows.length > 0) {
@@ -96,6 +106,8 @@ class StandupSchedulerService {
           await AutomationService.triggerStandup(config.user_id, {
             isManual: false,
             customChannel: config.standup_channel || 'discord',
+            customTime: targetTime,
+            customTimezone: tz,
           });
 
           console.log(`✓ [StandupScheduler] Đã tự động gửi Daily Standup thành công cho user ${config.user_id}!`);
