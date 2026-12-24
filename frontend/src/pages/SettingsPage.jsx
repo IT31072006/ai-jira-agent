@@ -277,7 +277,7 @@ export const SettingsPage = () => {
     setTestStandupError('');
     setIsTestingStandup(true);
     try {
-      const res = await configApi.testStandup(standupChannel);
+      const res = await configApi.testStandup(standupChannel, standupTime, standupTimezone);
       await loadAutomationLogs();
       if (res && res.success) {
         setTestStandupSuccess(

@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $json.body || $json;\nconst timestamp = new Date().toISOString();\nconst userId = body.userId || 'admin-user';\nconst isManual = body.isManual !== false;\nconst channel = (body.channel || 'discord').toLowerCase();\nconst backendUrl = (body.backendUrl || 'http://localhost:5000').replace(/\\/+$/, '');\nconst internalSecret = body.internalSecret || 'ai_jira_agent_standup_secret_key_2026';\n\nreturn [{\n  json: {\n    userId,\n    isManual,\n    channel,\n    backendUrl,\n    internalSecret,\n    timestamp,\n    triggerSource: isManual ? 'MANUAL_DASHBOARD_TEST' : 'CRON_SCHEDULE_0800_AM'\n  }\n}];"
+        "jsCode": "const body = $json.body || $json;\nconst timestamp = new Date().toISOString();\nconst userId = body.userId || 'admin-user';\nconst isManual = body.isManual !== false;\nconst channel = (body.channel || 'discord').toLowerCase();\nconst standupTime = (body.standup_time || body.standupTime || '').trim();\nconst standupTimezone = (body.standup_timezone || body.standupTimezone || 'Asia/Ho_Chi_Minh').trim();\nconst backendUrl = (body.backendUrl || 'http://localhost:5000').replace(/\\/+$/, '');\nconst internalSecret = body.internalSecret || 'ai_jira_agent_standup_secret_key_2026';\n\nreturn [{\n  json: {\n    userId,\n    isManual,\n    channel,\n    standupTime,\n    standupTimezone,\n    backendUrl,\n    internalSecret,\n    timestamp,\n    triggerSource: isManual ? 'MANUAL_DASHBOARD_TEST' : `CRON_SCHEDULE_${(standupTime || 'CONFIGURED').replace(':', '')}`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -81,7 +81,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ userId: $json.userId, channel: $json.channel, isManual: $json.isManual }) }}",
+        "jsonBody": "={{ JSON.stringify({ userId: $json.userId, channel: $json.channel, isManual: $json.isManual, standup_time: $json.standupTime || undefined, standup_timezone: $json.standupTimezone || undefined }) }}",
         "options": {
           "timeout": 15000
         }
@@ -97,7 +97,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const responseData = $json.data || $json;\nconst stats = responseData.stats || {};\nconst issuesScanned = responseData.issuesScanned || stats.total || 5;\nconst issuesAtRisk = responseData.issuesAtRisk || 0;\nconst inProgressCount = stats.inProgress || 2;\nconst doneCount = stats.done || 2;\nconst todoCount = stats.todo || 1;\n\nreturn [{\n  json: {\n    ...$json,\n    issuesScanned,\n    issuesAtRisk,\n    inProgressCount,\n    doneCount,\n    todoCount,\n    hasRisks: issuesAtRisk > 0\n  }\n}];"
+        "jsCode": "const responseData = $json.data || $json;\nconst stats = responseData.stats || {};\nconst issuesScanned = responseData.issuesScanned ?? stats.total ?? 0;\nconst issuesAtRisk = responseData.issuesAtRisk ?? 0;\nconst inProgressCount = stats.inProgress ?? 0;\nconst doneCount = stats.done ?? 0;\nconst todoCount = stats.todo ?? 0;\nconst projectCount = responseData.projectCount ?? (Array.isArray(responseData.projects) ? responseData.projects.length : 1);\nconst scheduledTime = responseData.scheduledTime || $json.standupTime || '08:00';\nconst formattedStandupTime = responseData.formattedStandupTime || scheduledTime;\nconst timezone = responseData.timezone || $json.standupTimezone || 'Asia/Ho_Chi_Minh';\n\nreturn [{\n  json: {\n    ...$json,\n    issuesScanned,\n    issuesAtRisk,\n    inProgressCount,\n    doneCount,\n    todoCount,\n    projectCount,\n    scheduledTime,\n    formattedStandupTime,\n    timezone,\n    hasRisks: issuesAtRisk > 0\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -167,7 +167,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $json;\nreturn [{\n  json: {\n    ...item,\n    formattedDate: new Date().toLocaleDateString('vi-VN', {\n      weekday: 'long',\n      year: 'numeric',\n      month: '2-digit',\n      day: '2-digit'\n    })\n  }\n}];"
+        "jsCode": "const item = $json;\nconst tz = item.timezone || 'Asia/Ho_Chi_Minh';\nreturn [{\n  json: {\n    ...item,\n    formattedDate: new Date().toLocaleDateString('vi-VN', {\n      timeZone: tz,\n      weekday: 'long',\n      year: 'numeric',\n      month: '2-digit',\n      day: '2-digit'\n    })\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -207,7 +207,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const d = $json;\nconst embedPayload = {\n  username: 'AI Jira Standup Bot',\n  avatar_url: 'https://cdn-icons-png.flaticon.com/512/5968/5968875.png',\n  embeds: [{\n    title: '🌅 BÁO CÁO DAILY STANDUP — DỰ ÁN SMART RIDE',\n    description: `**Ngày:** ${d.formattedDate}\\n**Chỉ số:** ${d.inProgressCount} In Progress | ${d.doneCount} Done | ${d.issuesAtRisk} Rủi ro`,\n    color: d.hasRisks ? 0xf59e0b : 0x10b981,\n    fields: [\n      { name: '💡 Tóm tắt từ AI Agent', value: d.standupNarrative, inline: false },\n      { name: '📊 Tổng quan', value: `Đã quét ${d.issuesScanned} tasks trong Sprint.`, inline: false }\n    ]\n  }]\n};\nreturn [{ json: { ...d, dispatchPayload: embedPayload, channelReady: true } }];"
+        "jsCode": "const d = $json;\nconst displayTime = d.formattedStandupTime || d.scheduledTime || '08:00';\nconst embedPayload = {\n  username: 'AI Jira Standup Bot',\n  avatar_url: 'https://cdn-icons-png.flaticon.com/512/5968/5968875.png',\n  embeds: [{\n    title: `🌅 BÁO CÁO DAILY STANDUP — TẤT CẢ DỰ ÁN (${d.projectCount || 1} DỰ ÁN)`,\n    description: `**Thời gian:** ${displayTime} (${d.formattedDate})\\n**Chỉ số:** ${d.inProgressCount} In Progress | ${d.todoCount} To Do | ${d.doneCount} Done | ${d.issuesAtRisk} Rủi ro`,\n    color: d.hasRisks ? 0xf59e0b : 0x10b981,\n    fields: [\n      { name: '💡 Tóm tắt từ AI Agent', value: d.standupNarrative, inline: false },\n      { name: '📊 Tổng quan', value: `Đã quét ${d.issuesScanned} tasks thuộc ${d.projectCount || 1} dự án.`, inline: false }\n    ]\n  }]\n};\nreturn [{ json: { ...d, dispatchPayload: embedPayload, channelReady: true } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -220,7 +220,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const d = $json;\nconst messagePayload = {\n  text: `🌅 BÁO CÁO DAILY STANDUP: ${d.standupNarrative}`,\n  stats: { inProgress: d.inProgressCount, done: d.doneCount, risks: d.issuesAtRisk }\n};\nreturn [{ json: { ...d, dispatchPayload: messagePayload, channelReady: true } }];"
+        "jsCode": "const d = $json;\nconst displayTime = d.formattedStandupTime || d.scheduledTime || '08:00';\nconst messagePayload = {\n  text: `🌅 BÁO CÁO DAILY STANDUP (${displayTime}): ${d.standupNarrative}`,\n  stats: { projects: d.projectCount || 1, inProgress: d.inProgressCount, todo: d.todoCount, done: d.doneCount, risks: d.issuesAtRisk }\n};\nreturn [{ json: { ...d, dispatchPayload: messagePayload, channelReady: true } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
