@@ -240,6 +240,51 @@ class InternalExportController {
       return res.status(200).send(item.content);
     }
   }
+
+  /**
+   * POST /api/internal/export/scheduled/run
+   * AUX 02: Kích hoạt quy trình xuất tài liệu tự động định kỳ (Living Documentation)
+   */
+  static async runScheduledExport(req, res) {
+    try {
+      const ScheduledExportService = require('../services/scheduled-export.service');
+      const {
+        triggerSource,
+        timezone,
+        reportDate,
+        runId,
+        format = 'pdf',
+        forceRefresh = false,
+        sendEmail = true,
+      } = req.body || {};
+
+      const result = await ScheduledExportService.runScheduledExport({
+        triggerSource: triggerSource || 'N8N_FLOW_12_DAILY_SCHEDULE',
+        timezone: timezone || 'Asia/Ho_Chi_Minh',
+        reportDate: reportDate || null,
+        runId: runId || null,
+        format,
+        forceRefresh: forceRefresh === true,
+        sendEmail: sendEmail !== false,
+      });
+
+      return res.status(200).json({
+        success: true,
+        statusCode: 200,
+        message: result.skipped
+          ? result.message
+          : 'Hoàn tất phiên xuất bản tài liệu tự động Flow 12.',
+        data: result,
+      });
+    } catch (err) {
+      console.error('[InternalExportController] runScheduledExport error:', err);
+      return res.status(err.statusCode || 500).json({
+        success: false,
+        statusCode: err.statusCode || 500,
+        error: err.message,
+      });
+    }
+  }
 }
 
 module.exports = InternalExportController;

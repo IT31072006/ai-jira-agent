@@ -33,6 +33,17 @@ class ExportService {
   }
 
   /**
+   * Tạo tên file lưu trữ có đánh số phiên bản cho luồng tự động Flow 12:
+   * AI-Jira-Agent-[PROJECT_KEY]-[YYYY-MM-DD]-v[N].[ext]
+   */
+  static generateVersionedFileName(projectKey, format = 'pdf', versionNumber = 1, dateStr = null) {
+    const cleanKey = (projectKey || 'PROJ').replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'PROJ';
+    const safeDate = dateStr || new Date().toISOString().slice(0, 10);
+    const ext = format.toLowerCase() === 'pdf' ? 'pdf' : 'md';
+    return `AI-Jira-Agent-${cleanKey}-${safeDate}-v${versionNumber}.${ext}`;
+  }
+
+  /**
    * Lấy và cấu trúc hóa cây phân cấp từ bảng jira_issues trong PostgreSQL (source = 'jira')
    */
   static async getHierarchyFromJira({ projectId, userId, project }) {

@@ -36,18 +36,18 @@ async function runTests() {
   }
 
   try {
-    // ── 0. KIỂM TRA CẤU TRÚC WORKFLOW JSON (12 MAIN NODES, 0 AUX NODES) ──
+    // ── 0. KIỂM TRA CẤU TRÚC WORKFLOW JSON (12 MAIN NODES + 2 AUX NODES = 14 NODES) ──
     console.log('--- Kiểm tra cấu trúc Workflow JSON: Flow 12 trên n8n ---');
     const wfPath = path.resolve(__dirname, '../../../n8n/workflows/flow-12-export-documentation.json');
     assert(fs.existsSync(wfPath), 'File workflow flow-12-export-documentation.json tồn tại');
 
     const wf = JSON.parse(fs.readFileSync(wfPath, 'utf8'));
-    assert(wf.nodes && wf.nodes.length === 12, `Workflow có chính xác 12 Node vật lý (Hiện tại: ${wf.nodes.length})`);
+    assert(wf.nodes && wf.nodes.length === 14, `Workflow có chính xác 14 Node vật lý (Hiện tại: ${wf.nodes.length})`);
 
     const mainNodes = wf.nodes.filter((n) => n.name.startsWith('MAIN '));
     const auxNodes = wf.nodes.filter((n) => n.name.startsWith('AUX '));
     assert(mainNodes.length === 12, `Số lượng MAIN Node = 12 (Hiện tại: ${mainNodes.length})`);
-    assert(auxNodes.length === 0, `Số lượng AUX Node = 0 (Hiện tại: ${auxNodes.length})`);
+    assert(auxNodes.length === 2, `Số lượng AUX Node = 2 (Hiện tại: ${auxNodes.length})`);
 
     const expectedMainNames = [
       'MAIN 01 — Export Webhook Trigger',

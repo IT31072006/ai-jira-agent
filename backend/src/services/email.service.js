@@ -29,7 +29,7 @@ class EmailService {
   /**
    * Gửi email thực tế qua giao thức SMTP (Gmail hoặc SMTP Server tùy cấu hình)
    */
-  static async sendEmail({ to, subject, html, text }) {
+  static async sendEmail({ to, subject, html, text, attachments = [] }) {
     if (!to || typeof to !== 'string' || !to.includes('@')) {
       return {
         success: false,
@@ -64,13 +64,18 @@ class EmailService {
 
       console.log(`[EmailService] Đang gửi email qua SMTP [${host}:${port}] tới: ${to}...`);
 
-      const info = await transporter.sendMail({
+      const mailOptions = {
         from,
         to,
         subject,
         html,
         text: text || subject,
-      });
+      };
+      if (Array.isArray(attachments) && attachments.length > 0) {
+        mailOptions.attachments = attachments;
+      }
+
+      const info = await transporter.sendMail(mailOptions);
 
       console.log(`[EmailService] Gửi email thành công! MessageId: ${info.messageId}`);
 

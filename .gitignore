@@ -19,3 +19,6 @@ coverage/
 # OS and editor files
 .DS_Store
 Thumbs.db
+
+# Flow 12 generated archive files (runtime storage)
+backend/storage/exports/

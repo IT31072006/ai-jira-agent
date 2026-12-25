@@ -413,6 +413,61 @@
       ],
       "id": "f12-main-12-respond-export",
       "name": "MAIN 12 — Respond to Export Request"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 18,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -800,
+        460
+      ],
+      "id": "f12-aux-01-schedule-trigger",
+      "name": "AUX 01 — Daily Scheduled Export Trigger (18:00)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.BACKEND_INTERNAL_URL || \"http://localhost:5000\").replace(/\\/+$/, \"\") + \"/api/internal/export/scheduled/run\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Internal-Service-Key",
+              "value": "={{ $env.INTERNAL_SERVICE_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  triggerSource: 'N8N_FLOW_12_DAILY_SCHEDULE',\n  timezone: 'Asia/Ho_Chi_Minh',\n  reportDate: $now.setZone('Asia/Ho_Chi_Minh').toFormat('yyyy-LL-dd'),\n  runId: 'flow12-auto-' + $now.setZone('Asia/Ho_Chi_Minh').toFormat('yyyy-LL-dd'),\n  format: 'pdf',\n  sendEmail: true,\n  triggeredAt: $now.toISO()\n}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -450,
+        460
+      ],
+      "id": "f12-aux-02-trigger-backend",
+      "name": "AUX 02 — Trigger Backend Scheduled Export"
     }
   ],
   "connections": {
@@ -557,12 +612,26 @@
           }
         ]
       ]
+    },
+    "AUX 01 — Daily Scheduled Export Trigger (18:00)": {
+      "main": [
+        [
+          {
+            "node": "AUX 02 — Trigger Backend Scheduled Export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "f12-12main-0aux-2026",
+  "versionId": "f12-12main-2aux-auto-2026",
   "id": "Flow12ExportDocumentation"
 }
