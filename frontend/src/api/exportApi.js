@@ -62,6 +62,47 @@ export const exportApi = {
       fileName,
     };
   },
+
+  /**
+   * Lấy danh sách lịch sử các bản tài liệu tự động (Flow 12 Living Documentation)
+   */
+  getExportHistory: async (projectId, limit = 20) => {
+    const response = await apiClient.get(`/projects/${projectId}/exports/history`, {
+      params: { limit },
+    });
+    return response.data;
+  },
+
+  /**
+   * Tải xuống một phiên bản tài liệu đã được lưu trữ từ kho lịch sử dự án
+   */
+  downloadArchive: async (projectId, archiveId, fallbackFileName = 'AI-Jira-Agent-Archive.pdf') => {
+    const response = await apiClient.get(
+      `/projects/${projectId}/exports/${archiveId}/download`,
+      { responseType: 'blob' }
+    );
+    const disposition = response.headers['content-disposition'];
+    const fileName = extractFileName(disposition, fallbackFileName);
+    return {
+      blob: response.data,
+      fileName,
+    };
+  },
+
+  /**
+   * Chạy thử quy trình xuất tài liệu tự động cho dự án (có Change Detection & tùy chọn gửi Gmail)
+   */
+  triggerAutoExport: async (
+    projectId,
+    { format = 'pdf', forceRefresh = false, sendEmail = true } = {}
+  ) => {
+    const response = await apiClient.post(`/projects/${projectId}/exports/auto-run`, {
+      format,
+      forceRefresh,
+      sendEmail,
+    });
+    return response.data;
+  },
 };
 
 export default exportApi;

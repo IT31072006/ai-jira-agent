@@ -5,6 +5,7 @@ const app = require('./src/app');
 const { pool } = require('./src/config/db');
 const StandupSchedulerService = require('./src/services/standupScheduler.service');
 const DailyAnalyticsSchedulerService = require('./src/services/dailyAnalyticsScheduler.service');
+const ScheduledExportSchedulerService = require('./src/services/scheduledExportScheduler.service');
 
 const PORT = parseInt(process.env.PORT || '5000', 10);
 
@@ -32,6 +33,7 @@ connectWithRetry()
       console.log(`✓ Server Express đang chạy tại http://localhost:${PORT} (PID: ${process.pid})`);
       StandupSchedulerService.start();
       DailyAnalyticsSchedulerService.start();
+      ScheduledExportSchedulerService.start();
     });
 
     server.on('error', (err) => {
@@ -48,6 +50,7 @@ connectWithRetry()
       console.log(`\n[Server] Nhận tín hiệu ${signal}, đang đóng kết nối an toàn...`);
       StandupSchedulerService.stop();
       DailyAnalyticsSchedulerService.stop();
+      ScheduledExportSchedulerService.stop();
       server.close(() => {
         pool.end().then(() => {
           console.log('[Server] Đã giải phóng kết nối PostgreSQL. Tiến trình kết thúc an toàn.');

@@ -1506,6 +1506,275 @@
   animation: spin 0.9s linear infinite;
 }
 
+/* Flow 12: Living Documentation Auto-Export Archive Section */
+.export-archive-card {
+  margin-top: 1.5rem;
+}
+
+.export-archive-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.export-archive-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.export-archive-schedule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-light);
+  border: 1px solid #bfdbfe;
+  white-space: nowrap;
+}
+
+.export-archive-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.export-archive-controls,
+.export-archive-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.export-archive-format-group {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.export-archive-email-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.export-archive-email-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.export-archive-alert {
+  margin-bottom: 1rem;
+}
+
+.export-archive-info-alert {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.export-archive-empty {
+  text-align: center;
+  padding: 2.25rem 1rem;
+  background: #f8fafc;
+  border: 1px dashed var(--border-medium);
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+.export-archive-empty h4 {
+  margin: 0.5rem 0 0.35rem;
+  color: var(--text-primary);
+}
+
+.export-archive-empty p {
+  margin: 0 auto;
+  max-width: 540px;
+  font-size: 0.86rem;
+}
+
+.export-archive-empty-icon {
+  color: var(--text-muted);
+}
+
+.export-archive-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.export-archive-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.export-archive-table th {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  background: #f8fafc;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.export-archive-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  color: var(--text-primary);
+}
+
+.export-archive-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.export-archive-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.export-archive-table .text-right {
+  text-align: right;
+}
+
+.export-version-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.export-version-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+.export-trigger-tag {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.export-date-cell {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.export-date-cell small {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.export-format-pill {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.export-format-pill--pdf {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.export-format-pill--markdown {
+  background: #f0f9ff;
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+}
+
+.export-size-text {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.export-narrative-cell {
+  max-width: 340px;
+}
+
+.export-narrative-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.export-archive-filename {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+}
+
+.export-status-pill,
+.export-email-pill {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.export-status-pill--skipped,
+.export-email-pill--skipped {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.export-status-pill--failed,
+.export-email-pill--failed {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.export-email-pill--sent {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.export-muted-dash {
+  color: var(--text-muted);
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .navbar-container {

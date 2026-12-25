@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import ProjectModal from '../components/project/ProjectModal';
 import ExportModal from '../components/project/ExportModal';
+import ExportArchiveSection from '../components/project/ExportArchiveSection';
 import RequirementAnalyzer from '../components/ai/RequirementAnalyzer';
 import ProjectCopilotWidget from '../components/ai/ProjectCopilotWidget';
 import JiraWebhookSyncBoard from '../components/jira/JiraWebhookSyncBoard';
@@ -262,6 +263,9 @@ export const ProjectDetailPage = () => {
 
               {/* Flow 9 Jira Webhook Sync Board */}
               <JiraWebhookSyncBoard key={`sync-board-${project?.id}`} project={project} />
+
+              {/* Flow 12 Living Documentation Auto-Export Archive */}
+              <ExportArchiveSection key={`export-archive-${project?.id}`} project={project} />
             </>
           )}
         </div>

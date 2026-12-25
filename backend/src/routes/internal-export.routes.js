@@ -22,4 +22,7 @@ router.post('/generate-pdf', InternalExportController.generatePdf);
 // MAIN 10: Backend sinh chuỗi Markdown hoàn chỉnh
 router.post('/generate-markdown', InternalExportController.generateMarkdown);
 
+// SCHEDULED AUTO-EXPORT (AUX 01 -> AUX 02): Tự động xuất bản, lưu phiên bản & gửi Email định kỳ (18:00 AM/PM)
+router.post('/scheduled/run', InternalExportController.runScheduledExport);
+
 module.exports = router;

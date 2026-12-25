@@ -16,9 +16,12 @@ router.post('/', ProjectController.create);
 router.put('/:id', ProjectController.update);
 router.delete('/:id', ProjectController.delete);
 
-// Luồng 12: Export Documentation (PDF & Markdown)
+// Luồng 12: Export Documentation (PDF & Markdown) — On-demand & Living Documentation Auto-Archive
 router.get('/:projectId/export', ExportController.exportDocumentation);
 router.post('/:projectId/export', ExportController.exportDocumentation);
+router.get('/:projectId/exports/history', ExportController.getExportHistory);
+router.get('/:projectId/exports/:archiveId/download', ExportController.downloadArchivedExport);
+router.post('/:projectId/exports/auto-run', ExportController.triggerAutoExport);
 
 // Luồng 15: AI Project Copilot (Chat hỏi-đáp theo ngữ cảnh dữ liệu thật của dự án)
 router.get('/:projectId/copilot/history', CopilotController.getHistory);
