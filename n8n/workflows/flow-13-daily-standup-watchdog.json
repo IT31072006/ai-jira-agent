@@ -65,7 +65,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $json.backendUrl + '/api/config/test-standup' }}",
+        "url": "={{ $json.backendUrl + '/api/internal/standup/context' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -97,7 +97,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const responseData = $json.data || $json;\nconst stats = responseData.stats || {};\nconst issuesScanned = responseData.issuesScanned ?? stats.total ?? 0;\nconst issuesAtRisk = responseData.issuesAtRisk ?? 0;\nconst inProgressCount = stats.inProgress ?? 0;\nconst doneCount = stats.done ?? 0;\nconst todoCount = stats.todo ?? 0;\nconst projectCount = responseData.projectCount ?? (Array.isArray(responseData.projects) ? responseData.projects.length : 1);\nconst scheduledTime = responseData.scheduledTime || $json.standupTime || '08:00';\nconst formattedStandupTime = responseData.formattedStandupTime || scheduledTime;\nconst timezone = responseData.timezone || $json.standupTimezone || 'Asia/Ho_Chi_Minh';\n\nreturn [{\n  json: {\n    ...$json,\n    issuesScanned,\n    issuesAtRisk,\n    inProgressCount,\n    doneCount,\n    todoCount,\n    projectCount,\n    scheduledTime,\n    formattedStandupTime,\n    timezone,\n    hasRisks: issuesAtRisk > 0\n  }\n}];"
+        "jsCode": "const responseData = $json.data || $json;\nconst stats = responseData.stats || {};\nconst issuesScanned = responseData.issuesScanned ?? stats.total ?? 0;\nconst issuesAtRisk = responseData.issuesAtRisk ?? 0;\nconst inProgressCount = stats.inProgress ?? 0;\nconst doneCount = stats.done ?? 0;\nconst todoCount = stats.todo ?? 0;\nconst projectCount = responseData.projectCount ?? (Array.isArray(responseData.projects) ? responseData.projects.length : 1);\nconst channel = (responseData.channel || $json.channel || 'discord').toLowerCase();\nconst scheduledTime = responseData.scheduledTime || $json.standupTime || '08:00';\nconst formattedStandupTime = responseData.formattedStandupTime || scheduledTime;\nconst timezone = responseData.timezone || $json.standupTimezone || 'Asia/Ho_Chi_Minh';\n\nreturn [{\n  json: {\n    ...$json,\n    channel,\n    issuesScanned,\n    issuesAtRisk,\n    inProgressCount,\n    doneCount,\n    todoCount,\n    projectCount,\n    scheduledTime,\n    formattedStandupTime,\n    timezone,\n    hasRisks: issuesAtRisk > 0\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
