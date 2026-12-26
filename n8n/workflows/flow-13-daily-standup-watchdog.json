@@ -180,21 +180,57 @@
     },
     {
       "parameters": {
-        "dataType": "string",
-        "value1": "={{ $json.channel || \"discord\" }}",
         "rules": {
-          "rules": [
+          "values": [
             {
-              "value2": "discord",
-              "outputKey": "discord"
+              "outputKey": "discord",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "cond-channel-discord",
+                    "leftValue": "={{ String($json.channel || 'discord').toLowerCase() }}",
+                    "rightValue": "discord",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             },
             {
-              "value2": "slack",
-              "outputKey": "slack"
+              "outputKey": "slack",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "cond-channel-slack",
+                    "leftValue": "={{ String($json.channel || 'discord').toLowerCase() }}",
+                    "rightValue": "slack",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
             }
           ]
         },
-        "fallbackOutput": "email"
+        "options": {
+          "fallbackOutput": "extra"
+        }
       },
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
