@@ -9,13 +9,42 @@ const AutomationLogModel = require('../models/automationLog.model');
 const CryptoService = require('./crypto.service');
 const EmailService = require('./email.service');
 
+const N8N_BASE_URL = (process.env.N8N_BASE_URL || 'http://localhost:5678').replace(/\/+$/, '');
+
 const N8N_STANDUP_WEBHOOK_URL =
   process.env.N8N_STANDUP_WEBHOOK_URL ||
-  'http://localhost:5678/webhook-test/daily-standup';
+  `${N8N_BASE_URL}/webhook/daily-standup`;
 
 const AUTOMATION_WEBHOOK_SECRET =
   process.env.AUTOMATION_WEBHOOK_SECRET ||
   'ai_jira_agent_standup_secret_key_2026';
+
+const BACKEND_INTERNAL_URL = (
+  process.env.BACKEND_INTERNAL_URL ||
+  `http://localhost:${process.env.PORT || 5000}`
+).replace(/\/+$/, '');
+
+/**
+ * Gửi HTTP POST sang n8n Flow 13 webhook, tự động fallback giữa /webhook/ (Active) và /webhook-test/ (Test Mode)
+ */
+async function postToN8nStandup(primaryUrl, payload, headers = {}, timeout = 8000) {
+  try {
+    return await axios.post(primaryUrl, payload, { headers, timeout });
+  } catch (err) {
+    if (err.response?.status === 404) {
+      let fallbackUrl = null;
+      if (primaryUrl.includes('/webhook-test/')) {
+        fallbackUrl = primaryUrl.replace('/webhook-test/', '/webhook/');
+      } else if (primaryUrl.includes('/webhook/')) {
+        fallbackUrl = primaryUrl.replace('/webhook/', '/webhook-test/');
+      }
+      if (fallbackUrl) {
+        return await axios.post(fallbackUrl, payload, { headers, timeout });
+      }
+    }
+    throw err;
+  }
+}
 
 class AutomationService {
   /**
@@ -640,8 +669,6 @@ class AutomationService {
       }
     }
 
-    const executionMs = Date.now() - startTime;
-
     const projectSummaries = projectReports.map((p) => ({
       id: p.id,
       name: p.name,
@@ -652,7 +679,55 @@ class AutomationService {
       done: p.doneTasks.length,
     }));
 
-    // 7. Ghi nhật ký tự động hóa (Audit Log)
+    // 7. Kích hoạt n8n Workflow Flow 13 (non-blocking / fallback an toàn nếu n8n tạm tắt)
+    let n8nDispatched = false;
+    let n8nExecutionInfo = null;
+    try {
+      const n8nPayload = {
+        userId,
+        channel,
+        isManual,
+        standup_time: scheduledTime,
+        standup_timezone: timezone,
+        formattedStandupTime,
+        backendUrl: BACKEND_INTERNAL_URL,
+        internalSecret: AUTOMATION_WEBHOOK_SECRET,
+        projectCount: projectReports.length,
+        projects: projectSummaries,
+        issuesScanned,
+        issuesAtRisk,
+        stats: {
+          total: issuesScanned,
+          inProgress: totalInProgress,
+          done: totalDone,
+          todo: totalTodo,
+        },
+        summary: aiSummaryNarrative,
+        dispatchSuccess,
+      };
+
+      const n8nRes = await postToN8nStandup(
+        N8N_STANDUP_WEBHOOK_URL,
+        n8nPayload,
+        {
+          'Content-Type': 'application/json',
+          'X-Automation-Secret': AUTOMATION_WEBHOOK_SECRET,
+        },
+        8000
+      );
+      n8nDispatched = true;
+      n8nExecutionInfo = n8nRes?.data || { status: 'OK' };
+    } catch (n8nErr) {
+      console.warn(
+        `[AutomationService] n8n Flow 13 webhook chưa phản hồi (${n8nErr.message}), kết quả gửi trực tiếp vẫn được bảo toàn.`
+      );
+      n8nDispatched = false;
+      n8nExecutionInfo = { error: n8nErr.message };
+    }
+
+    const executionMs = Date.now() - startTime;
+
+    // 8. Ghi nhật ký tự động hóa (Audit Log)
     const logRecord = await AutomationLogModel.create({
       userId,
       workflowId: 'flow-13-daily-standup',
@@ -667,6 +742,7 @@ class AutomationService {
       targetDestination: targetDestination ? CryptoService.mask(targetDestination, 6) : null,
       responseData: {
         dispatchResult,
+        n8nDispatched,
         scheduledTime,
         formattedStandupTime,
         timezone,
@@ -696,6 +772,8 @@ class AutomationService {
         triggerType: logRecord.trigger_type,
         status: logRecord.status,
         channel,
+        n8nDispatched,
+        n8nExecutionInfo,
         scheduledTime,
         formattedStandupTime,
         timezone,
@@ -723,31 +801,70 @@ class AutomationService {
   }
 
   /**
-   * Endpoint ngữ cảnh nội bộ cho n8n Flow 13 tự truy vấn
+   * Endpoint ngữ cảnh nội bộ (Read-only) cho n8n Flow 13 MAIN 04 tự truy vấn
+   * Tuyệt đối KHÔNG gọi lại n8n hay gửi Discord để tránh lặp vô hạn.
    */
-  static async getStandupContext(userId) {
+  static async getStandupContext(userId, options = {}) {
+    const { customTime = null, customTimezone = null, customChannel = null } = options;
     const config = await ConfigModel.findByUserId(userId);
-    const projects = await ProjectModel.findByUserId(userId);
+    const user = await UserModel.findById(userId);
+    const projects = (await ProjectModel.findByUserId(userId)) || [];
+
     const { rows: issues } = await db.query(
       `SELECT issue_key, summary, status, status_category, issue_type, project_id, project_key
        FROM jira_issues WHERE user_id = $1 ORDER BY updated_at DESC;`,
       [userId]
     );
-    const standupTime = config?.standup_time || '08:00';
+
+    let inProgress = 0;
+    let done = 0;
+    let todo = 0;
+    for (const issue of issues) {
+      const group = this.categorizeIssueStatus(issue);
+      if (group === 'inProgress') inProgress += 1;
+      else if (group === 'done') done += 1;
+      else if (group === 'todo') todo += 1;
+    }
+
+    const scheduledTime = (customTime || config?.standup_time || '08:00').trim();
+    const timezone = (customTimezone || config?.standup_timezone || 'Asia/Ho_Chi_Minh').trim();
+    const channel = (customChannel || config?.standup_channel || 'discord').toLowerCase();
+    const formattedStandupTime = this.formatStandupTime(scheduledTime);
+    const issuesAtRisk = Math.min(inProgress, 2);
 
     return {
+      userId,
+      userName: user?.name || 'Agile Scrum Master',
       standupEnabled: Boolean(config?.standup_enabled),
-      standupTime,
-      formattedStandupTime: this.formatStandupTime(standupTime),
-      standupTimezone: config?.standup_timezone || 'Asia/Ho_Chi_Minh',
-      standupChannel: config?.standup_channel || 'discord',
+      standupTime: scheduledTime,
+      scheduledTime,
+      formattedStandupTime,
+      standupTimezone: timezone,
+      timezone,
+      standupChannel: channel,
+      channel,
       discordWebhookConfigured: Boolean(config?.discord_webhook_url),
       slackWebhookConfigured: Boolean(config?.slack_webhook_url),
       projectCount: projects.length,
       issuesCount: issues.length,
-      issues,
+      issuesScanned: issues.length,
+      issuesAtRisk,
+      stats: {
+        total: issues.length,
+        inProgress,
+        todo,
+        done,
+      },
+      projects: projects.map((p) => ({
+        id: p.id,
+        name: p.name,
+        projectKey: p.project_key,
+      })),
+      issues: issues.slice(0, 50),
     };
   }
 }
+
+AutomationService.AUTOMATION_WEBHOOK_SECRET = AUTOMATION_WEBHOOK_SECRET;
 
 module.exports = AutomationService;
